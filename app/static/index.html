@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Risk Predictor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input-bg: #0f172a;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --low: #10b981;
+      --medium: #f59e0b;
+      --high: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 { font-size: 1.6rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--medium); }
+    .dot.ok { background: var(--low); }
+    .dot.err { background: var(--high); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+    }
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      color: #e2e8f0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    label { font-size: 0.78rem; color: var(--muted); }
+    input, select {
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      width: 100%;
+    }
+    input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.2rem;
+    }
+    button {
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.92; }
+    .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+    .result-box {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .big-prob {
+      font-size: 2.8rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      width: fit-content;
+    }
+    .badge.Low { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge.Medium { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge.High { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--input-bg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .error-msg {
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 0.84rem;
+      display: none;
+    }
+    .meta-link {
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 0.84rem;
+    }
+    .meta-link:hover { text-decoration: underline; }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Credit Risk Predictor</h1>
+        <p class="subtitle">UCI German Credit ML Pipeline &middot; FastAPI + scikit-learn</p>
+      </div>
+      <div class="status-pill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Checking API...</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="card">
+        <h2>Applicant Details</h2>
+        <form id="riskForm">
+          <div class="grid">
+            <div class="field">
+              <label for="checking_status">Checking Account Status</label>
+              <select id="checking_status">
+                <option value="<0">&lt; 0 DM (Overdrawn)</option>
+                <option value="0<=X<200">0 to 200 DM</option>
+                <option value=">=200">&gt;= 200 DM</option>
+                <option value="no checking">No checking account</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="credit_history">Credit History</label>
+              <select id="credit_history">
+                <option value="critical/other existing credit">Critical / other existing credit</option>
+                <option value="existing paid">Existing paid</option>
+                <option value="delayed previously">Delayed previously</option>
+                <option value="all paid">All paid</option>
+                <option value="no credits/all paid">No credits / all paid</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="duration">Loan Duration (months)</label>
+              <input id="duration" type="number" min="1" max="120" value="12" required />
+            </div>
+            <div class="field">
+              <label for="credit_amount">Credit Amount (DM)</label>
+              <input id="credit_amount" type="number" min="100" max="100000" value="2500" required />
+            </div>
+            <div class="field">
+              <label for="purpose">Loan Purpose</label>
+              <select id="purpose">
+                <option value="radio/tv">Radio / TV</option>
+                <option value="new car">New car</option>
+                <option value="used car">Used car</option>
+                <option value="furniture/equipment">Furniture / equipment</option>
+                <option value="education">Education</option>
+                <option value="business">Business</option>
+                <option value="repairs">Repairs</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="savings_status">Savings Account</label>
+              <select id="savings_status">
+                <option value="no known savings">No known savings</option>
+                <option value="<100">&lt; 100 DM</option>
+                <option value="100<=X<500">100 to 500 DM</option>
+                <option value="500<=X<1000">500 to 1,000 DM</option>
+                <option value=">=1000">&gt;= 1,000 DM</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="employment">Employment Duration</label>
+              <select id="employment">
+                <option value=">=7">&gt;= 7 years</option>
+                <option value="4<=X<7">4 to 7 years</option>
+                <option value="1<=X<4">1 to 4 years</option>
+                <option value="<1">&lt; 1 year</option>
+                <option value="unemployed">Unemployed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="age">Age (years)</label>
+              <input id="age" type="number" min="18" max="100" value="35" required />
+            </div>
+            <div class="field">
+              <label for="housing">Housing</label>
+              <select id="housing">
+                <option value="own">Own</option>
+                <option value="rent">Rent</option>
+                <option value="for free">For free</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="job">Job Type</label>
+              <select id="job">
+                <option value="skilled">Skilled</option>
+                <option value="high qualif/self emp/mgmt">Management / Self-employed</option>
+                <option value="unskilled resident">Unskilled resident</option>
+                <option value="unemp/unskilled non res">Unemployed / non-resident</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn-primary" id="predictBtn">Predict Credit Risk</button>
+            <button type="button" class="btn-secondary" id="highRiskBtn">Try High-Risk Example</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card result-box">
+        <h2>Prediction Result</h2>
+        <div class="error-msg" id="errorBox"></div>
+        <div class="big-prob" id="probText">—</div>
+        <span class="badge" id="tierBadge" style="display:none"></span>
+        <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+        <p class="note" id="summaryText">
+          Enter applicant details and click <strong>Predict Credit Risk</strong> to get the live default probability from your trained scikit-learn model.
+        </p>
+        <p class="note" style="margin-top:auto; padding-top:0.8rem; border-top:1px solid var(--border);">
+          API Docs: <a class="meta-link" href="/docs">/docs</a> &middot;
+          Health Check: <a class="meta-link" href="/health">/health</a>
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const errorBox = document.getElementById('errorBox');
+    const probText = document.getElementById('probText');
+    const tierBadge = document.getElementById('tierBadge');
+    const barFill = document.getElementById('barFill');
+    const summaryText = document.getElementById('summaryText');
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/health');
+        const data = await res.json();
+        if (data.model_loaded) {
+          statusDot.className = 'dot ok';
+          statusText.textContent = 'Model Loaded';
+        } else {
+          statusDot.className = 'dot err';
+          statusText.textContent = 'Model Not Trained';
+          showError('Model file missing. Run "python -m src.train" in PowerShell first.');
+        }
+      } catch {
+        statusDot.className = 'dot err';
+        statusText.textContent = 'API Offline';
+      }
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = 'block';
+    }
+
+    function clearError() {
+      errorBox.style.display = 'none';
+    }
+
+    function buildFeatures() {
+      return {
+        checking_status: document.getElementById('checking_status').value,
+        duration: Number(document.getElementById('duration').value),
+        credit_history: document.getElementById('credit_history').value,
+        purpose: document.getElementById('purpose').value,
+        credit_amount: Number(document.getElementById('credit_amount').value),
+        savings_status: document.getElementById('savings_status').value,
+        employment: document.getElementById('employment').value,
+        installment_commitment: 4,
+        personal_status: 'male single',
+        other_parties: 'none',
+        residence_since: 2,
+        property_magnitude: 'real estate',
+        age: Number(document.getElementById('age').value),
+        other_payment_plans: 'none',
+        housing: document.getElementById('housing').value,
+        existing_credits: 1,
+        job: document.getElementById('job').value,
+        num_dependents: 1,
+        own_telephone: 'yes',
+        foreign_worker: 'yes'
+      };
+    }
+
+    document.getElementById('highRiskBtn').addEventListener('click', () => {
+      document.getElementById('checking_status').value = '<0';
+      document.getElementById('credit_history').value = 'delayed previously';
+      document.getElementById('duration').value = 48;
+      document.getElementById('credit_amount').value = 12000;
+      document.getElementById('purpose').value = 'business';
+      document.getElementById('savings_status').value = '<100';
+      document.getElementById('employment').value = '<1';
+      document.getElementById('age').value = 23;
+      document.getElementById('housing').value = 'rent';
+      document.getElementById('job').value = 'unskilled resident';
+    });
+
+    document.getElementById('riskForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+      const btn = document.getElementById('predictBtn');
+      btn.disabled = true;
+      btn.textContent = 'Predicting...';
+
+      try {
+        const res = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ features: buildFeatures() })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.detail || `Request failed (HTTP ${res.status})`);
+          return;
+        }
+        const pct = (data.default_probability * 100).toFixed(1);
+        probText.textContent = `${pct}%`;
+        tierBadge.textContent = `${data.risk_tier} Risk`;
+        tierBadge.className = `badge ${data.risk_tier}`;
+        tierBadge.style.display = 'inline-block';
+        barFill.style.width = `${pct}%`;
+        barFill.style.background = data.risk_tier === 'High'
+          ? 'var(--high)'
+          : data.risk_tier === 'Medium' ? 'var(--medium)' : 'var(--low)';
+        summaryText.textContent = data.prediction === 1
+          ? 'Predicted class: High default risk (1). Manual credit review recommended.'
+          : 'Predicted class: Good credit (0). Lower estimated likelihood of default.';
+      } catch (err) {
+        showError(`Could not reach API: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Predict Credit Risk';
+      }
+    });
+
+    checkHealth();
+  </script>
+</body>
+</html>
