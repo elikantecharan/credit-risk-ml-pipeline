@@ -1,5 +1,6 @@
 # Credit Risk ML Pipeline
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Render-46E3B7.svg)](https://credit-risk-predictor-44lp.onrender.com/)
 [![CI](https://github.com/elikantecharan/credit-risk-ml-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/elikantecharan/credit-risk-ml-pipeline/actions/workflows/ci.yml)
 [![Train & Evaluate Model](https://github.com/elikantecharan/credit-risk-ml-pipeline/actions/workflows/train.yml/badge.svg)](https://github.com/elikantecharan/credit-risk-ml-pipeline/actions/workflows/train.yml)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
@@ -7,6 +8,11 @@
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
 
 An end-to-end **credit-risk (loan default) classification pipeline** built with **scikit-learn**, **FastAPI**, **pytest**, and **GitHub Actions CI/CD** using the public **UCI German Credit dataset** (`OpenML: credit-g`, **1,000 rows, 20 features**, 30.0% bad-credit rate).
+
+- **Live Web App:** [https://credit-risk-predictor-44lp.onrender.com/](https://credit-risk-predictor-44lp.onrender.com/)
+- **API Docs (Swagger UI):** [https://credit-risk-predictor-44lp.onrender.com/docs](https://credit-risk-predictor-44lp.onrender.com/docs)
+
+![Live Credit Risk Predictor Web App](docs/screenshot.png)
 
 ---
 
