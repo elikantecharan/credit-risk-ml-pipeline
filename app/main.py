@@ -1,4 +1,4 @@
-"""FastAPI inference service for the Credit Risk ML pipeline."""
+"""FastAPI inference service and web UI for the Credit Risk ML pipeline."""
 
 import os
 from typing import Any, Dict
@@ -6,9 +6,11 @@ from typing import Any, Dict
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 MODEL_PATH = os.getenv("CREDIT_MODEL_PATH", "models/credit_risk_model.joblib")
+UI_PATH = os.path.join(os.path.dirname(__file__), "static", "index.html")
 
 app = FastAPI(
     title="Credit Risk Prediction API",
@@ -51,6 +53,13 @@ def classify_risk_tier(probability: float) -> str:
     if probability >= 0.3:
         return "Medium"
     return "Low"
+
+
+@app.get("/", include_in_schema=False)
+def serve_ui():
+    if not os.path.exists(UI_PATH):
+        raise HTTPException(status_code=404, detail="UI file not found.")
+    return FileResponse(UI_PATH)
 
 
 @app.get("/health")
