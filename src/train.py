@@ -108,7 +108,7 @@ def save_plots(
     top_k = importances.tail(min(12, len(importances)))
     fig, ax = plt.subplots(figsize=(7, 5))
     top_k.plot(kind="barh", ax=ax, color="#1d4e89")
-    ax.set_title(f"Top Feature Importances (Permutation, ROC-AUC) — {best_name}")
+    ax.set_title(f"Permutation Importance (ROC-AUC) — {best_name}", fontsize=11)
     ax.set_xlabel("Mean decrease in ROC-AUC")
     fig.tight_layout()
     fig.savefig(os.path.join(reports_dir, "feature_importance.png"), dpi=150)
